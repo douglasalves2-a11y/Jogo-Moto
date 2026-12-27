@@ -13,34 +13,34 @@
     document.body.appendChild(tela.domElement);
 
     const moto = new THREE.Group();
-cena.add(moto);
-cena.add(new THREE.HemisphereLight(0xffffff, 0x333333, 1)); // luz
+    cena.add(moto);
+    cena.add(new THREE.HemisphereLight(0xffffff, 0x333333, 1)); // luz
 
-// cria um bloco colorido e prende na moto
-function peca(largura, altura, comprimento, cor, y, z) {
-  const bloco = new THREE.Mesh(
-    new THREE.BoxGeometry(largura, altura, comprimento),
-    new THREE.MeshLambertMaterial({ color: cor })
-  );
-  bloco.position.set(0, y, z);
-  moto.add(bloco);
-}
+    // cria um bloco colorido e prende na moto
+    function peca(largura, altura, comprimento, cor, y, z) {
+      const bloco = new THREE.Mesh(
+        new THREE.BoxGeometry(largura, altura, comprimento),
+        new THREE.MeshLambertMaterial({ color: cor })
+      );
+      bloco.position.set(0, y, z);
+      moto.add(bloco);
+    }
 
-peca(0.4, 0.4, 1.4, 0xd62f2f, 0.25, 0);    // tanque
-peca(0.5, 0.8, 0.35, 0x2b4a8b, 0.8, 0.2);  // piloto
-peca(0.4, 0.4, 0.4, 0xffffff, 1.4, 0.1);   // capacete
-peca(0.9, 0.08, 0.08, 0x999999, 0.65, -0.6); // guidão
+    peca(0.4, 0.4, 1.4, 0xd62f2f, 0.25, 0);    // tanque
+    peca(0.5, 0.8, 0.35, 0x2b4a8b, 0.8, 0.2);  // piloto
+    peca(0.4, 0.4, 0.4, 0xffffff, 1.4, 0.1);   // capacete
+    peca(0.9, 0.08, 0.08, 0x999999, 0.65, -0.6); // guidão
 
-// duas rodas: uma na frente (-0.8) e outra atrás (0.8)
-for (const z of [-0.8, 0.8]) {
-  const roda = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.4, 0.4, 0.2, 24),
-    new THREE.MeshLambertMaterial({ color: 0x555555 })
-  );
-  roda.rotation.z = Math.PI / 2; // põe o cilindro "de pé"
-  roda.position.set(0, -0.1, z);
-  moto.add(roda);
-}
+    // duas rodas: uma na frente (-0.8) e outra atrás (0.8)
+    for (const z of [-0.8, 0.8]) {
+      const roda = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.4, 0.4, 0.2, 24),
+        new THREE.MeshLambertMaterial({ color: 0x555555 })
+      );
+      roda.rotation.z = Math.PI / 2; // põe o cilindro "de pé"
+      roda.position.set(0, -0.1, z);
+      moto.add(roda);
+    }
 
     camera.position.set(0, 6, 8);
     camera.lookAt(0, 0, 0);
@@ -60,6 +60,8 @@ for (const z of [-0.8, 0.8]) {
     const ATRITO = 0.99;
     let velocidade = 0;
 
+    moto.rotation.order = 'YXZ'; // primeiro vira, depois inclina
+
     function quadro() {
       if (tecla['KeyW']) velocidade += ACELERACAO;
       if (tecla['KeyS']) velocidade -= ACELERACAO * 2; // freio
@@ -72,6 +74,16 @@ for (const z of [-0.8, 0.8]) {
         if (tecla['KeyA']) moto.rotation.y += CURVA;
         if (tecla['KeyD']) moto.rotation.y -= CURVA;
       }
+      // para que lado está virando: 1, -1 ou 0
+      let lado = 0;
+      if (velocidade > 0.01) {
+        if (tecla['KeyA']) lado = 1;
+        if (tecla['KeyD']) lado = -1;
+      }
+
+      // inclina aos poucos até o ângulo desejado
+      const inclinacao = lado * 0.5;
+      moto.rotation.z += (inclinacao - moto.rotation.z) * 0.5;
       // ponto 3 acima e 5 atrás da moto
       const atras = moto.localToWorld(new THREE.Vector3(0, 4, 6));
       camera.position.lerp(atras, 0.02);
