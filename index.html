@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+
+<body style="margin:0">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const cena = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 100);
+
+
+    const tela = new THREE.WebGLRenderer();
+    tela.setSize(innerWidth, innerHeight);
+    document.body.appendChild(tela.domElement);
+
+    const forma = new THREE.BoxGeometry(0.5, 1, 2);
+    const material = new THREE.MeshNormalMaterial();
+    const cubo = new THREE.Mesh(forma, material);
+    cena.add(cubo);
+
+    camera.position.set(0, 6, 8);
+    camera.lookAt(0, 0, 0);
+
+    const chao = new THREE.GridHelper(400, 400);
+    chao.position.y = -0.5;
+    cena.add(chao);
+
+    const tecla = {};
+    addEventListener("keydown", e => tecla[e.code] = true);
+    addEventListener("keyup", e => tecla[e.code] = false);
+
+
+    const CURVA = 0.05; // use o valor que ficou bom para você
+    const ACELERACAO = 0.003;
+    const MAXIMA = 0.25;
+    const ATRITO = 0.99;
+    let velocidade = 0;
+
+    function quadro() {
+      if (tecla['KeyW']) velocidade += ACELERACAO;
+      if (tecla['KeyS']) velocidade -= ACELERACAO * 2; // freio
+
+      velocidade *= ATRITO;
+      velocidade = Math.max(0, Math.min(velocidade, MAXIMA));
+      cubo.translateZ(-velocidade);
+
+      if (velocidade > 0.01) {
+        if (tecla['KeyA']) cubo.rotation.y += CURVA;
+        if (tecla['KeyD']) cubo.rotation.y -= CURVA;
+      }
+      // ponto 3 acima e 5 atrás da moto
+      const atras = cubo.localToWorld(new THREE.Vector3(0, 4, 6));
+      camera.position.lerp(atras, 0.02);
+      camera.lookAt(cubo.position);
+      tela.render(cena, camera);
+      requestAnimationFrame(quadro);
+    } // fecha a função
+
+    quadro(); // chamada do lado de fora, dá a partida
+  </script>
+</body>
+
+</html>
