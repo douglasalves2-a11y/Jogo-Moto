@@ -41,6 +41,7 @@ function quadro() {
   atualizarPolicia();
   atualizarRede();
   desenharMapa();
+  atualizarSom();
 
   const resta = Math.max(0, TEMPO_FUGA - Math.floor((Date.now() - inicio) / 1000));
 

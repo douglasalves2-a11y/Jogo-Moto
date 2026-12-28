@@ -9,9 +9,24 @@ document.body.appendChild(tela.domElement);
 
 cena.add(new THREE.HemisphereLight(0xffffff, 0x333333, 1));
 
-const chao = new THREE.GridHelper(400, 400);
-chao.position.y = -0.5;
-cena.add(chao);
+function placa(largura, comprimento, cor, x, y, z) {
+  const p = new THREE.Mesh(
+    new THREE.BoxGeometry(largura, 0.1, comprimento),
+    new THREE.MeshLambertMaterial({ color: cor })
+  );
+  p.position.set(x, y, z);
+  cena.add(p);
+}
+
+placa(200, 200, 0x3b3f45, 0, -0.55, 0); // asfalto
+
+// faixas amarelas no meio das ruas, nos dois sentidos
+for (let rua = -90; rua <= 90; rua += 30) {
+  for (let i = -96; i <= 96; i += 8) {
+    placa(0.3, 3, 0xf2c230, rua, -0.49, i);
+    placa(3, 0.3, 0xf2c230, i, -0.49, rua);
+  }
+}
 
 const predios = [];
 for (let x = -75; x <= 75; x += 30) {
