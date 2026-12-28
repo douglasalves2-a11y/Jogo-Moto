@@ -1,0 +1,25 @@
+{
+  "name": "jogo-moto",
+  "version": "1.0.0",
+  "description": "Aprendendo a fazer um jogo",
+  "main": "jogo.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/douglasalves2-a11y/Jogo-Moto.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/douglasalves2-a11y/Jogo-Moto/issues"
+  },
+  "homepage": "https://github.com/douglasalves2-a11y/Jogo-Moto#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "socket.io": "^4.8.4"
+  }
+}

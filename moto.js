@@ -33,7 +33,7 @@ addEventListener('keyup', e => tecla[e.code] = false);
 
 const CURVA = 0.05;
 const ACELERACAO = 0.003;
-const MAXIMA = 0.25;
+let MAXIMA = 0.25; // a polícia usa um valor um pouco maior
 const ATRITO = 0.99;
 let velocidade = 0;
 
