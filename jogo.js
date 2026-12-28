@@ -1,4 +1,3 @@
-// JOGO: regras, cronômetro e loop principal
 const placar = document.createElement('div');
 placar.style.cssText = 'position:fixed;top:12px;left:16px;color:white;font:32px sans-serif';
 document.body.appendChild(placar);
@@ -9,7 +8,7 @@ let inicio = Date.now();
 function reiniciar() {
   moto.position.set(0, 0, 0);
   moto.rotation.set(0, 0, 0);
-  viatura.position.set(0, 0, 20);
+  for (const v of viaturas) v.carro.position.set(v.x, 0, v.z);
   velocidade = 0;
   inicio = Date.now();
   for (const k in tecla) tecla[k] = false;
@@ -20,7 +19,7 @@ function quadro() {
   if (bateu(moto.position, 0.5)) reiniciar();
 
   atualizarPolicia();
-  if (viatura.position.distanceTo(moto.position) < 1.8) {
+  if (viaturas.some(v => v.carro.position.distanceTo(moto.position) < 1.8)) {
     alert('Você foi pego!');
     reiniciar();
   }
