@@ -33,3 +33,20 @@ function bateu(pos, folga) {
     Math.abs(pos.x - p.position.x) < 6 + folga &&
     Math.abs(pos.z - p.position.z) < 6 + folga);
 }
+
+let rodadas = 0;
+
+function pintarCeu() {
+  // grupos de 3 rodadas: 0 = dia, 1 = noite, 2 = dia...
+  const noite = Math.floor(rodadas / 3) % 2 === 1;
+  const cor = noite ? 0x1d2733 : 0x87ceeb;
+  cena.background = new THREE.Color(cor);
+  cena.fog = new THREE.Fog(cor, 40, 140);
+}
+
+function contarRodada() {
+  rodadas++;
+  pintarCeu();
+}
+
+pintarCeu(); // começa de dia

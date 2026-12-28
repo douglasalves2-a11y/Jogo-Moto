@@ -25,7 +25,7 @@ function reiniciar() {
 // fim de rodada: em dupla, o servidor avisa os dois
 function terminar(texto) {
   if (emDupla) socket.emit('fim', texto);
-  else avisar(texto);
+  else { avisar(texto); contarRodada(); }
   reiniciar();
 }
 

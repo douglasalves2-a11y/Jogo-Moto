@@ -32,6 +32,8 @@ if (socket) {
     outro.visible = true;
     reiniciar();
     avisar('Valendo!');
+    rodadas = 0;
+pintarCeu();
   });
 
   socket.on('posicao', d => {
@@ -41,9 +43,10 @@ if (socket) {
   });
 
   socket.on('fim', texto => {
-    avisar(texto);
-    reiniciar();
-  });
+  contarRodada();   // essa linha faz a polícia contar
+  avisar(texto);
+  reiniciar();
+});
 }
 
 function atualizarRede() {
