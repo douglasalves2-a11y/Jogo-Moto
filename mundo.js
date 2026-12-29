@@ -65,3 +65,58 @@ function contarRodada() {
 }
 
 pintarCeu(); // começa de dia
+// desenha um pedaço de parede com 4 janelas
+function fachada(corParede) {
+  const desenho = document.createElement('canvas');
+  desenho.width = desenho.height = 64;
+  const p = desenho.getContext('2d');
+
+  p.fillStyle = corParede;
+  p.fillRect(0, 0, 64, 64);
+  p.fillStyle = '#2b3a4a'; // vidro
+  for (const x of [8, 40]) {
+    for (const y of [8, 40]) p.fillRect(x, y, 16, 18);
+  }
+
+  const textura = new THREE.CanvasTexture(desenho);
+  textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
+  return textura;
+}
+
+const CORES = ['#c96f4a', '#3f38c8', '#3ebc9f', '#cc34c2'];
+const telhado = new THREE.MeshLambertMaterial({ color: 0x55555f });
+
+predios.forEach((predio, i) => {
+  const textura = fachada(CORES[i % CORES.length]);
+  textura.repeat.set(3, Math.round(predio.geometry.parameters.height / 2));
+  const parede = new THREE.MeshLambertMaterial({ map: textura });
+  // ordem dos lados: direita, esquerda, cima, baixo, frente, trás
+  predio.material = [parede, parede, telhado, telhado, parede, parede];
+});
+// imagem preta, com luz só em algumas janelas
+function luzes() {
+  const desenho = document.createElement('canvas');
+  desenho.width = desenho.height = 64;
+  const p = desenho.getContext('2d');
+
+  p.fillStyle = '#000';
+  p.fillRect(0, 0, 64, 64);
+  p.fillStyle = '#ffd27f'; // luz amarelada
+  p.fillRect(8, 8, 16, 18);
+  p.fillRect(40, 40, 16, 18);
+
+  const textura = new THREE.CanvasTexture(desenho);
+  textura.wrapS = textura.wrapT = THREE.RepeatWrapping;
+  return textura;
+}
+
+const paredes = predios.map(p => p.material[0]);
+for (const parede of paredes) {
+  parede.emissiveMap = luzes();
+  parede.emissive.set(0xffffff);
+}
+
+function acenderJanelas() {
+  const noite = Math.floor(rodadas / 3) % 2 === 1;
+  for (const parede of paredes) parede.emissiveIntensity = noite ? 1 : 0;
+}
